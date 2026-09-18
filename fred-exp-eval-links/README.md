@@ -45,9 +45,10 @@ Each video block was used as an independent stimulus during the experiment, allo
 If you use this material, please cite:
 
 ```bibtex
-@phdthesis{your_reference_here,
-  author = {Your Name},
-  title = {Your Thesis Title},
-  school = {Your Institution},
-  year = {2026}
+@inproceedings{rocha2023friendly,
+  title={Friendly robot for education and healthcare: Fred},
+  author={Rocha, Marcelo and Muchaluat-Saade, D{\'e}bora Christina},
+  booktitle={Proceedings of the 2023 ACM International Conference on Interactive Media Experiences Workshops},
+  pages={19--22},
+  year={2023}
 }

@@ -1,0 +1,124 @@
+#include <Arduino.h>
+
+int contador = 0;
+// Handle que controlará a nossa estrutura de dados
+QueueHandle_t minhaFila;
+
+
+// Tarefa que vai adicionar 1 ao contador e imprimir na tela as cada 2s
+void vTaskContaImprime1(void *pvParameters){
+    while(1){
+        int valorRecuperado = 0;
+        Serial.printf("Aguardando valor chegar na fila...\n");
+        if (xQueueReceive(minhaFila, &valorRecuperado, portMAX_DELAY) == pdPASS){
+            Serial.printf("Valor recuperado da fila: %d\n", valorRecuperado);
+        }
+    }
+}
+
+// Tarefa que vai adicionar 1 ao contador e imprimir na tela as cada 2s
+void vTaskContaImprime2(void *pvParameters){
+    while(1){
+        Serial.printf("Enviando dado para a fila.\n");
+        xQueueSend(minhaFila, &contador, pdMS_TO_TICKS(10));
+        Serial.printf("Dado enviado! Vou dormir por 5s.\n");
+        contador += 1;
+        vTaskDelay(pdMS_TO_TICKS(5000));
+    }
+}
+
+
+
+
+void setup(){
+    Serial.begin(115200);
+
+    // 1. Criamos o espaço na memória para a nossa Fila
+    // Ela terá capacidade para armazenar até 5 itens, e cada item é um número inteiro (int)
+    minhaFila = xQueueCreate(5, sizeof(int));
+
+    if (minhaFila == NULL) {
+        Serial.println("Erro crítico: Não foi possível criar a fila!");
+        while(1);
+    }
+
+    // Cria uma tarefa do FreeRTOS dedicada para o envio de dados
+    xTaskCreatePinnedToCore(
+        vTaskContaImprime1,   // Função da tarefa
+        "TarefaContaImprime",      // Nome interno
+        2048,               // Stack Size seguro para funções de string/rede
+        NULL,               // Parâmetros
+        1,                  // Prioridade
+        NULL,               // Handle
+        1                   // Core 1 do ESP32
+    );
+
+        // Cria uma tarefa do FreeRTOS dedicada para o envio de dados
+    xTaskCreatePinnedToCore(
+        vTaskContaImprime2,   // Função da tarefa
+        "TarefaContaImprime2",      // Nome interno
+        2048,               // Stack Size seguro para funções de string/rede
+        NULL,               // Parâmetros
+        1,                  // Prioridade
+        NULL,               // Handle
+        1                   // Core 1 do ESP32
+    );
+
+}
+
+void loop() {
+    // O loop fica totalmente livre para você usar depois se quiser
+    vTaskDelay(pdMS_TO_TICKS(10000));
+}
+
+
+
+
+
+// #include <Arduino.h>
+// #include "rede.h" // Inclui o nosso módulo de rede
+
+// // Tarefa que vai rodar em segundo plano enviando dados
+// void vTaskEnviarDados(void *pvParameters) {
+//     int contador = 0;
+//     char payload[32];
+
+//     while(1) {
+//         // Formata um contador simples para enviar
+//         snprintf(payload, sizeof(payload), "{\"uptime_cycles\":%d}", contador++);
+
+//         // Verifica se o cliente MQTT está pronto e publica
+//         if (mqtt_client != NULL) {
+//             int msg_id = esp_mqtt_client_publish(mqtt_client, "esp32/dados", payload, 0, 1, 0);
+//             if (msg_id != -1) {
+//                 Serial.printf("[Main] Publicado com sucesso! ID: %d\n", msg_id);
+//             }
+//         }
+
+//         // Aguarda 5 segundos no FreeRTOS (sem travar o processador)
+//         vTaskDelay(pdMS_TO_TICKS(5000));
+//     }
+// }
+
+// void setup() {
+//     Serial.begin(115200);
+
+//     // Inicializa a rede que criamos no outro arquivo
+//     inicializarRede();
+
+//     // Cria uma tarefa do FreeRTOS dedicada para o envio de dados
+//     xTaskCreatePinnedToCore(
+//         vTaskEnviarDados,   // Função da tarefa
+//         "TarefaEnvio",      // Nome interno
+//         4096,               // Stack Size seguro para funções de string/rede
+//         NULL,               // Parâmetros
+//         1,                  // Prioridade
+//         NULL,               // Handle
+//         1                   // Core 1 do ESP32
+//     );
+// }
+
+// void loop() {
+//     // O loop fica totalmente livre para você usar depois se quiser
+//     vTaskDelay(pdMS_TO_TICKS(10000));
+// }

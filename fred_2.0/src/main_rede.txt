@@ -1,0 +1,47 @@
+#include <Arduino.h>
+#include "rede.h" // Inclui o nosso módulo de rede
+
+// Tarefa que vai rodar em segundo plano enviando dados
+void vTaskEnviarDados(void *pvParameters) {
+    int contador = 0;
+    char payload[32];
+
+    while(1) {
+        // Formata um contador simples para enviar
+        snprintf(payload, sizeof(payload), "{\"uptime_cycles\":%d}", contador++);
+
+        // Verifica se o cliente MQTT está pronto e publica
+        if (mqtt_client != NULL) {
+            int msg_id = esp_mqtt_client_publish(mqtt_client, "esp32/dados", payload, 0, 1, 0);
+            if (msg_id != -1) {
+                Serial.printf("[Main] Publicado com sucesso! ID: %d\n", msg_id);
+            }
+        }
+
+        // Aguarda 5 segundos no FreeRTOS (sem travar o processador)
+        vTaskDelay(pdMS_TO_TICKS(5000));
+    }
+}
+
+void setup() {
+    Serial.begin(115200);
+
+    // Inicializa a rede que criamos no outro arquivo
+    inicializarRede();
+
+    // Cria uma tarefa do FreeRTOS dedicada para o envio de dados
+    xTaskCreatePinnedToCore(
+        vTaskEnviarDados,   // Função da tarefa
+        "TarefaEnvio",      // Nome interno
+        4096,               // Stack Size seguro para funções de string/rede
+        NULL,               // Parâmetros
+        1,                  // Prioridade
+        NULL,               // Handle
+        1                   // Core 1 do ESP32
+    );
+}
+
+void loop() {
+    // O loop fica totalmente livre para você usar depois se quiser
+    vTaskDelay(pdMS_TO_TICKS(10000));
+}

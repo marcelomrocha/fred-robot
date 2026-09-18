@@ -1,0 +1,85 @@
+#include <Arduino.h>
+#include <Adafruit_NeoPixel.h>
+
+#define LED_PIN    4
+#define LED_COUNT  35
+Adafruit_NeoPixel strip(LED_COUNT, LED_PIN, NEO_GRB + NEO_KHZ800);
+
+// Protótipo da Task do Anel de LEDs
+void TaskLedRing(void *pvParameters);
+
+// Protótipo da Task do Anel de LEDs
+void TaskIntLed(void *pvParameters);
+
+void setup() {
+  // Configura o pino do LED interno da placa como SAÍDA
+  pinMode(LED_BUILTIN, OUTPUT); 
+
+  strip.begin();
+  strip.show();
+  strip.setBrightness(1);
+
+  // Cria a tarefa do Anel de LEDs no Core 0
+  xTaskCreatePinnedToCore(
+    TaskLedRing,   // Função da task
+    "ControleLed", // Nome
+    3000,          // Stack size
+    NULL,          // Parâmetros
+    1,             // Prioridade
+    NULL,          // Handle
+    1              // Core 0
+  );
+
+  // Cria a tarefa do Anel de LEDs no Core 0
+  xTaskCreatePinnedToCore(
+    TaskIntLed,   // Função da task
+    "ControleIntLed", // Nome
+    3000,          // Stack size
+    NULL,          // Parâmetros
+    5,             // Prioridade
+    NULL,          // Handle
+    0              // Core 0
+  );
+}
+
+void loop() {
+
+}
+
+
+// Task que cuida exclusivamente do Anel de 35 LEDs (Core 0)
+void TaskLedRing(void *pvParameters) {
+  for (;;) {
+    // Acende os 35 LEDs em azul progressivamente
+    for(int i = 0; i < strip.numPixels(); i++) {
+      strip.setPixelColor(i, strip.Color(0, 0, 255));
+      strip.show();
+      vTaskDelay(pdMS_TO_TICKS(30)); 
+    }
+
+    // Apaga os 35 LEDs progressivamente
+    for(int i = 0; i < strip.numPixels(); i++) {
+      strip.setPixelColor(i, strip.Color(0, 0, 0));
+      strip.show();
+      vTaskDelay(pdMS_TO_TICKS(30));
+    }
+  }
+}
+
+// Task que cuida exclusivamente do Anel de 35 LEDs (Core 0)
+void TaskIntLed(void *pvParameters) {
+  for (;;) {
+    digitalWrite(LED_BUILTIN, HIGH); // Liga o LED da placa
+    delay(500);
+    
+    digitalWrite(LED_BUILTIN, LOW);  // Desliga o LED da placa
+    delay(500);
+
+    //   // Este bloco roda no Core 1. Ele pisca o LED interno a cada 500ms
+    // digitalWrite(LED_BUILTIN, HIGH); // Liga o LED da placa
+    // vTaskDelay(500 / portTICK_PERIOD_MS);
+    
+    // digitalWrite(LED_BUILTIN, LOW);  // Desliga o LED da placa
+    // vTaskDelay(500 / portTICK_PERIOD_MS);
+  }
+}
