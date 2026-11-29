@@ -147,7 +147,7 @@ void setup() {
   lc.clearDisplay(2);
 
   ring.begin();
-  ring.setBrightness(5); //adjust brightness here
+  ring.setBrightness(1); //adjust brightness here
   ring.show(); // Initialize all pixels to 'off'
 
   expression_show(fred); 
@@ -171,8 +171,8 @@ void loop() {
 void run(){
   while (1){
     processa_serial_port(); // 
-    blinking_eyes(); // pisca olhos aleatoreamente
-    anim_feet(); // move os pés do FRED aleatoreamente
+     blinking_eyes(); // pisca olhos aleatoreamente
+     anim_feet(); // move os pés do FRED aleatoreamente
     sense_touch(); // Verifica se o robo foi tocado e muda o seu estado, executando a animaçao
   }
 }
@@ -222,7 +222,7 @@ void colorWipe(uint32_t c, char level, char type) {
   else if (state_led == 'w') // white
     cor_anim = ring.Color(255, 255, 255);
   else if (state_led == 'k') // black
-    cor_anim = ring.Color(255, 255, 255); // se não tem cor no LED, fala com a cor branca
+    cor_anim = ring.Color(0, 0, 0); // se não tem cor no LED, fala com a cor branca
   else if (state_led == 'n') // rainbow
     cor_anim = ring.Color(0, 255, 0); 
   else if (state_led == 'p') // pink
@@ -812,7 +812,7 @@ void pose_up(char type){
     }
     else if (type == 'u'){ //type = 'u'
       veloc_srv = 70;
-      foot_left_srv.write(130, veloc_srv, false);
+      foot_left_srv.write(140, veloc_srv, false);
       foot_right_srv.write(35, veloc_srv, false);
       
       while (foot_right_srv.isMoving()){ delay(1); }
@@ -840,7 +840,7 @@ void pose_down(char param){
     pose_init('2'); // acerta a postura antes pose sem desligar os servos
     //servos_attach();
     foot_right_srv.write(155, veloc_srv);
-    foot_left_srv.write(20, veloc_srv);
+    foot_left_srv.write(30, veloc_srv);
     while (foot_right_srv.isMoving()){ delay(1); }
     while (foot_left_srv.isMoving()){ delay(1); }
     //delay(500);
@@ -1115,7 +1115,7 @@ void move_dance2(char cycles){ // só move os pés, não usa a perna
 
 // stomping foot (right foot)
 void move_stomping_foot(char type){
-  int cycles = 4;
+  int cycles = 2; // int cycles = 4;
   pose_init('2');
   servos_attach();
   if (type == 's'){ // right foot
@@ -1123,7 +1123,7 @@ void move_stomping_foot(char type){
     delay(1); // evita o truncamento no envio pela porta serial
     //Serial.print(STATUS_STMP);
     char velo_aux = veloc_srv; // saves global velocity
-    veloc_srv = 30;
+    veloc_srv = 50; // veloc_srv = 30;
     leg_right_srv.write(60, veloc_srv, true);
     veloc_srv = 20;
     while (cycles > 0){

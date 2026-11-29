@@ -7,6 +7,6 @@ typedef struct // expression struct definition
 
 // valores para calibragem do equilibrio das pernas e pés
 char LEG_LEFT_EQ = 95;
-char FOOT_LEFT_EQ = 80;
+char FOOT_LEFT_EQ = 100;
 char LEG_RIGHT_EQ = 86;
 char FOOT_RIGHT_EQ = 85;
